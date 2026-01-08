@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>インフラ点検ダッシュボード</title>
+  <meta name="description" content="地図から点検スポットを探し、劣化状況レポートを記録できるWebアプリ" />
+
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <h1>インフラ点検ダッシュボード</h1>
+      <p class="lead">
+        地図から点検スポットを探し、劣化状況の記録（レポート）を追加できます。
+      </p>
+    </div>
+
+    <form class="controls" id="searchForm">
+      <label class="srOnly" for="q">検索</label>
+      <input id="q" name="q" placeholder="検索（例：橋梁 / 駅 / 河川）" autocomplete="off" />
+
+      <label class="srOnly" for="damage">劣化種別</label>
+      <select id="damage" name="damage">
+        <option value="">劣化種別（すべて）</option>
+        <option value="中性化">中性化</option>
+        <option value="塩害">塩害</option>
+        <option value="ASR">ASR</option>
+        <option value="ひび割れ">ひび割れ</option>
+        <option value="凍害">凍害</option>
+      </select>
+
+      <button type="submit">検索</button>
+      <button type="button" id="btnGeo">現在地</button>
+    </form>
+  </header>
+
+  <main class="layout">
+    <aside class="panel" aria-label="左パネル">
+      <section aria-labelledby="spotsTitle">
+        <h2 id="spotsTitle">スポット一覧</h2>
+        <ul id="spots" class="list" aria-live="polite"></ul>
+      </section>
+
+      <section aria-labelledby="addSpotTitle">
+        <h2 id="addSpotTitle">スポット追加</h2>
+        <p class="hint">
+          緯度・経度が分からない場合は、地図をクリックして自動入力できます。
+        </p>
+
+        <form id="spotForm" class="form">
+          <label>
+            名称
+            <input name="name" placeholder="例：○○橋（下面点検）" required />
+          </label>
+
+          <div class="grid2">
+            <label>
+              緯度
+              <input name="lat" type="number" step="any" placeholder="35.68" required />
+            </label>
+            <label>
+              経度
+              <input name="lng" type="number" step="any" placeholder="139.76" required />
+            </label>
+          </div>
+
+          <label>
+            劣化種別
+            <input name="damage_type" placeholder="例：塩害 / 中性化 / ひび割れ" />
+          </label>
+
+          <label>
+            優先度（1〜5）
+            <input name="priority" type="number" min="1" max="5" placeholder="3" />
+          </label>
+
+          <button type="submit" class="primary">追加</button>
+        </form>
+      </section>
+    </aside>
+
+    <section class="right" aria-label="右側（地図と詳細）">
+      <section class="mapCard" aria-labelledby="mapTitle">
+        <div class="mapHeader">
+          <h2 id="mapTitle">地図</h2>
+          <p class="hint">スポットをクリックすると詳細が表示されます。</p>
+        </div>
+        <div id="map" role="application" aria-label="地図"></div>
+      </section>
+
+      <section class="detail" aria-labelledby="detailTitle">
+        <h2 id="detailTitle">スポット詳細</h2>
+
+        <div class="detailBody">
+          <section aria-labelledby="addReportTitle">
+            <h3 id="addReportTitle">点検レポートを追加</h3>
+            <form id="reportForm" class="form">
+              <input type="hidden" name="spot_id" />
+
+              <label>
+                メモ
+                <textarea name="note" placeholder="例：ひび割れ0.3mm、錆汁あり、要経過観察" required></textarea>
+              </label>
+
+              <label>
+                状態（5良好〜1危険）
+                <select name="condition_score">
+                  <option value="5">5: 良好</option>
+                  <option value="4">4: 軽微</option>
+                  <option value="3" selected>3: 注意</option>
+                  <option value="2">2: 要補修</option>
+                  <option value="1">1: 危険</option>
+                </select>
+              </label>
+
+              <button type="submit" class="primary">投稿</button>
+            </form>
+          </section>
+
+          <section aria-labelledby="reportsTitle">
+            <h3 id="reportsTitle">過去のレポート</h3>
+            <ul id="reports" class="list" aria-live="polite"></ul>
+          </section>
+        </div>
+      </section>
+
+      <footer class="foot" aria-label="参考情報">
+        <h2>参考</h2>
+        <ul>
+          <li>
+            <a href="https://developer.mozilla.org/ja/docs/Learn_web_development/Getting_started/Your_first_website/Creating_the_content"
+               target="_blank" rel="noreferrer">MDN: Creating the content</a>
+          </li>
+          <li>
+            <a href="https://developer.mozilla.org/ja/docs/Learn_web_development/Extensions/Client-side_APIs/Introduction"
+               target="_blank" rel="noreferrer">MDN: Client-side APIs 入門</a>
+          </li>
+          <li>
+            <a href="https://developer.mozilla.org/ja/docs/Web/API/Geolocation_API"
+               target="_blank" rel="noreferrer">MDN: Geolocation API</a>
+          </li>
+        </ul>
+      </footer>
+    </section>
+  </main>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
